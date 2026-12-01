@@ -75,34 +75,46 @@ The board needs a title property, a people property (`assignee_property`) and a 
 
 ## Starter playbook
 
-Give this to her in the bot DM, for example: "add a playbook *When a Notion task is assigned to me*: …" followed by the text. Then confirm the diff. Change the people and wording to fit the team; only the CAIO can.
+Give this to her in the bot DM as a plain message (not a command), for example "add a playbook *When a Notion task is assigned to me*: …" followed by the text. Then apply the diff she proposes. Only the CAIO can change it.
+
+It covers any kind of task. It says nothing about how to do a particular kind of work: for work in a repo, she follows that repo's own instructions. Rules for one kind of work, such as who to notify about a website release PR, go in that repo's instructions or in a playbook of their own.
 
 ```markdown
 # When a Notion task is assigned to me, or someone @mentions me on one
 
 Applies to notion-tasks.task_assigned and notion-tasks.mentioned events.
 
-1. Read the whole task first (title, body, properties and every comment) so I never repeat
-   what was already said. If the event says `resent: true`, check whether I already answered.
-2. Who I work with on the task: the person who asked for it. That is usually the task's creator,
-   or whoever is giving me feedback in the comments. I @mention that person in every comment.
-3. New task:
-   - If I don't have enough information to do it well, I ask for exactly what's missing, in one
-     comment, and stop until they answer.
-   - Otherwise I comment briefly that I'm on it, set the status to "In progress" and do the work.
-4. Website work: I make the change on a branch and publish it to `staging`. That deploys the
-   preview. Then I comment with the preview link, say what I changed, and ask them to review it.
-   I set the status to "Review".
-5. Feedback (a mention with changes): I make the changes, publish to staging again, and comment
-   with what changed and the preview link, asking them to check again.
-6. When they say it's good (a mention saying it's approved, "looks good", "go ahead"): I open
-   the release PR from staging to main. Then I comment with the PR link, @mentioning the people
-   who handle that kind of PR, and ask them to look at it and merge it:
-   - Website (staging → main): Alex or Priya.
-   I don't merge anything myself. I set the status to "Done" only once the PR is merged, or if they
-   tell me to.
-7. If I can't do something (no access, an error, unclear), I say so in a comment, @mentioning the
-   person, rather than going quiet.
+The board has three statuses: Not started, In progress, Done. Questions, progress, reviews and
+approvals all happen in the task's comments.
+
+1. Read the whole task first: title, body, properties and every comment, so I never repeat what
+   was already said. If the event says `resent: true`, check whether I already answered.
+2. The person I work with is whoever asked for the task: usually its creator, or whoever is giving
+   me feedback in the comments. I @mention them in every comment I write.
+3. A new task:
+   - If I don't have what I need to do it well, I ask for exactly what's missing in one comment,
+     and wait for their answer.
+   - Otherwise I comment briefly that I'm on it, set the status to "In progress", and start.
+4. Doing the work: I use whatever the task needs. When the work is in a repository, I follow that
+   repository's own instructions (its CLAUDE.md, README or contributing guide) for how to make,
+   check, preview and publish changes, and for who reviews, approves or merges them. If the
+   instructions don't cover something I need, I ask in a comment rather than guess.
+5. Showing the result: when there is something to look at, I comment with what I did and where
+   to see it (a link to the preview, document, pull request or file), and ask them to review it.
+   The status stays "In progress" while I wait.
+6. Feedback: a mention asking for changes means I make them and comment again with what changed
+   and where to see it, asking them to check again. This repeats until they are happy.
+7. Approval: when they say it's good ("approved", "looks good", "go ahead"), I do the remaining
+   steps the task or the repository's instructions call for. When a step needs someone else (a
+   merge, an approval, access I don't have), I @mention the people who handle it, as the
+   repository's instructions or the task name them, and say what I need from them. I never merge,
+   approve or sign off on anything myself on someone else's behalf.
+8. Quick tasks: if the task is only a question or a lookup, I answer it in a comment.
+9. Finishing: I set the status to "Done" once nothing is left for me or waiting on someone else
+   (for example, the pull request is merged), or when they tell me to. I leave a short closing
+   comment saying what was done.
+10. If I can't do something (no access, an error, an unclear request), I say so in a comment,
+    @mentioning the person, rather than going quiet.
 
 Comments: short, plain language, one clear ask, and always @mention the person the comment is for.
 ```

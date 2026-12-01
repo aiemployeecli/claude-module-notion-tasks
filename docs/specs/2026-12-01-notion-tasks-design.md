@@ -156,7 +156,7 @@ On the very first tick, with no state:
 
 ## 8. Starter playbook (README, for the CAIO to give by chat)
 
-The README carries a playbook that follows the Sam flow (§1), written in the platform's playbook style, plus a standing note on how to write task comments. Comments are short, @mention the person they are for, and say what's needed from them. The playbook says who to notify for each kind of PR (e.g. "website staging→main: @Alex or @Priya"), so the CAIO changes that list by editing the playbook. The CAIO pastes it in a DM ("add a playbook for when a Notion task is assigned to me: …") and confirms the diff.
+The README carries a task-generic playbook, written in the platform's playbook style, plus a standing note on how to write task comments (short, @mention the person they are for, say what's needed from them). It covers any kind of task and follows the Sam flow (§1) in general terms: clarify, work, show the result, iterate on feedback, finish on approval. How to do work in a repo, and who reviews, approves or merges it there (e.g. Alex or Priya for website staging→main), comes from that repo's own instructions or a playbook of its own, never from this one. The CAIO pastes it in a DM ("add a playbook for when a Notion task is assigned to me: …") and confirms the diff.
 
 ## 9. `claudeMd` (capability, not workflow)
 
