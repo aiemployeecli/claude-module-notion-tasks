@@ -1,6 +1,6 @@
 {
   "name": "claude-module-notion-tasks",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "type": "module",
   "description": "CAIO module: the team's Notion task board for an AI employee (watch assignments and @mentions, read tasks, comment, set status).",
@@ -16,5 +16,7 @@
     "vitest": "5.1.2",
     "zod": "4.6.7"
   },
-  "engines": { "node": ">=22" }
+  "engines": {
+    "node": ">=22"
+  }
 }

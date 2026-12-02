@@ -200,21 +200,33 @@ var Board = class {
     if (!this.config.dataSourceId) throw new Error('the board is not configured: the CAIO sets it with `config notion-tasks data_source_id "<id>"`');
     return this.config.dataSourceId;
   }
+  /**
+   * The token's own Notion user. A token from an integration is a bot; when a person owns that integration
+   * (a personal integration), `ownerId` is that person.
+   */
   async me() {
     if (!this.meCache) {
       const m = await this.client.me();
-      this.meCache = { id: normId(m?.id) ?? String(m?.id ?? ""), name: String(m?.name ?? "me") };
+      const owner = m?.type === "bot" && m?.bot?.owner?.type === "user" ? normId(m.bot.owner.user?.id) : null;
+      this.meCache = { id: normId(m?.id) ?? String(m?.id ?? ""), name: String(m?.name ?? "me"), bot: m?.type === "bot", ownerId: owner ?? null };
     }
     return this.meCache;
   }
-  /** The employee's Notion person id (config user_id, else the token's user). */
+  /** The employee's Notion person id: config user_id, else the owner of a personal-integration token, else the token's user. */
   async userId() {
-    return this.config.userId ?? (await this.me()).id;
+    if (this.config.userId) return this.config.userId;
+    const me = await this.me();
+    return me.ownerId ?? me.id;
   }
-  /** Ids that count as "the employee": the configured person and the token's own user. */
+  /** True when the token is a bot with no person behind it and user_id isn't set: nothing can be assigned to it. */
+  async needsUserId() {
+    if (this.config.userId) return false;
+    const me = await this.me();
+    return me.bot && !me.ownerId;
+  }
+  /** Ids that count as "the employee": the token's own user and the employee's person id. */
   async selfIds() {
-    const me = (await this.me()).id;
-    return /* @__PURE__ */ new Set([me, ...this.config.userId ? [this.config.userId] : []]);
+    return /* @__PURE__ */ new Set([(await this.me()).id, await this.userId()]);
   }
   async schema(force = false) {
     if (!force && this.schemaCache && this.now() - this.schemaCache.at < SCHEMA_TTL_MS) return this.schemaCache.value;
@@ -963,6 +975,9 @@ function setup(ctx, seams = {}) {
     } catch (e) {
       if (e instanceof NotionError && e.status === 401) return "Notion rejected NOTION_TOKEN (401): set a valid token";
       return `can't reach Notion: ${client.redact(e instanceof Error ? e.message : String(e))}`;
+    }
+    if (await board.needsUserId()) {
+      return `the Notion token is a workspace integration, so no task can be assigned to it: set the employee's Notion person id with config notion-tasks user_id "<id>"`;
     }
     try {
       await board.schema(true);

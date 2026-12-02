@@ -63,6 +63,9 @@ export function setup(ctx: ModuleCtx, seams: Seams = {}): Runtime {
       if (e instanceof NotionError && e.status === 401) return 'Notion rejected NOTION_TOKEN (401): set a valid token';
       return `can't reach Notion: ${client.redact(e instanceof Error ? e.message : String(e))}`;
     }
+    if (await board.needsUserId()) {
+      return 'the Notion token is a workspace integration, so no task can be assigned to it: set the employee\'s Notion person id with config notion-tasks user_id "<id>"';
+    }
     try {
       await board.schema(true);
     } catch (e) {

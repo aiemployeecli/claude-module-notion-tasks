@@ -39,7 +39,7 @@ Event payloads hold `task` (title, status, properties, body, every comment with 
    ```
 2. **Install.** In the machine's bot DM:
    ```text
-   install notion-tasks v0.1.0
+   install notion-tasks v0.1.1
    ```
    Check the summary (commit, egress `api.notion.com`, the four actions, secret `NOTION_TOKEN`), then confirm. The machine restarts.
 3. **Configure.** In the bot DM, each command shows a diff to confirm:
@@ -47,7 +47,7 @@ Event payloads hold `task` (title, status, properties, body, every comment with 
    config notion-tasks data_source_id "<the board's data source id>"
    config notion-tasks user_id "a1b2c3d4-0000-4000-8000-000000000001"
    ```
-   - `user_id` is the employee's Notion **person** id (above: Ava). It is needed when the token is a bot integration; when the token is her own account it defaults to the token's user, so setting it is harmless.
+   - `user_id` is the employee's Notion **person** id (above: Ava). If it isn't set, the module works it out: for a personal integration (an integration owned by a person) it's the owner; for her own account's token it's that account. Only a workspace integration needs it set, and the health check says so. Setting it is always safe.
    - The old "Tasks Tracker" board's data source id was `a1b2c3d4-0000-4000-8000-000000000002`. Use the new board's id if you made a new one: in Notion, open the database's ⋯ menu → *Manage data sources* → copy the data source ID.
 4. **Check.** Send `modules` (or `status`). The module reports healthy, or says exactly what's missing: the token, the config, a rejected token, an unshared board, or a missing property.
 5. **Playbook.** Give her the [starter playbook](#starter-playbook) by chat, and edit it to taste.
@@ -57,7 +57,7 @@ Event payloads hold `task` (title, status, properties, body, every comment with 
 | Key | Default | Meaning |
 |---|---|---|
 | `data_source_id` | (none) | The board's Notion data source. Nothing is watched until it is set |
-| `user_id` | the token's user | The employee's Notion person id ("assigned to me", "mentions me") |
+| `user_id` | the integration's owner, else the token's user | The employee's Notion person id ("assigned to me", "mentions me"). Needed only for a workspace integration |
 | `poll_seconds` | `60` | Poll interval, 30–3600 |
 | `assignee_property` | `"Assignee"` | People property holding who the task is for |
 | `status_property` | `"Status"` | Status (or select) property |
