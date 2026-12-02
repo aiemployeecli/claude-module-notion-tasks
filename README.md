@@ -30,6 +30,8 @@ Event payloads hold `task` (title, status, properties, body, every comment with 
 - **What counts as handled.** An event counts as handled once she has commented on the task. If the machine restarts before that, the event is sent again, at most 3 times in all. After that, the health check reports it.
 - **First run.** Existing comments are taken as already seen. Open tasks of hers that she has never commented on are picked up. Tasks she has already commented on are left alone.
 - **Ownership changes.** A task that is done or no longer hers stops being watched. Reopening or reassigning it to her is a new assignment.
+- **Changing who she is.** Setting or changing `user_id` (or an upgrade that resolves a different person) is treated like a first run: open tasks she never commented on are picked up, everything else is baseline.
+- **Her own account counts as her.** Comments written in person from the employee's own Notion account count as hers, so they mark a task as handled just like the module's comments do.
 
 ## Install (CAIO)
 

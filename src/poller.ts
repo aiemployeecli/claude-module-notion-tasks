@@ -59,7 +59,10 @@ export class Poller {
     const userId = await board.userId();
     const self = await board.selfIds();
     const pages = await board.openTasksOf(userId);
-    const firstRun = store.getState('initialized') !== '1';
+    // A first run baselines: existing comments count as seen and tasks she already commented on are left alone.
+    // It also happens when the employee's identity changes (user_id set or changed, or a module upgrade that resolves
+    // a different person), so switching who "she" is never floods her with every open task as a new assignment.
+    const firstRun = store.getState('initialized') !== '1' || store.getState('user_id') !== userId;
     const open = new Set<string>();
     for (const page of pages) {
       const id = normId(page?.id);
@@ -73,7 +76,10 @@ export class Poller {
     }
     // No longer open or no longer hers: inactive (reopening or reassigning counts as a new assignment).
     for (const id of store.activeTaskIds()) if (!open.has(id)) store.setActive(id, false, this.now());
-    if (firstRun) store.setState('initialized', '1');
+    if (firstRun) {
+      store.setState('initialized', '1');
+      store.setState('user_id', userId);
+    }
   }
 
   private async handleTask(page: Json, pageId: string, self: Set<string>, firstRun: boolean): Promise<void> {

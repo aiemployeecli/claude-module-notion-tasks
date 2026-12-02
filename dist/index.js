@@ -729,7 +729,7 @@ var Poller = class {
     const userId = await board.userId();
     const self = await board.selfIds();
     const pages = await board.openTasksOf(userId);
-    const firstRun = store.getState("initialized") !== "1";
+    const firstRun = store.getState("initialized") !== "1" || store.getState("user_id") !== userId;
     const open = /* @__PURE__ */ new Set();
     for (const page of pages) {
       const id = normId(page?.id);
@@ -742,7 +742,10 @@ var Poller = class {
       }
     }
     for (const id of store.activeTaskIds()) if (!open.has(id)) store.setActive(id, false, this.now());
-    if (firstRun) store.setState("initialized", "1");
+    if (firstRun) {
+      store.setState("initialized", "1");
+      store.setState("user_id", userId);
+    }
   }
   async handleTask(page, pageId, self, firstRun) {
     const { board, store } = this.d;

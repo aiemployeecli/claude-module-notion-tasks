@@ -32,7 +32,8 @@ describe('token owned by a person', () => {
     await rt.poller!.tick();
     expect(ctx.events.map((e) => e.type)).toEqual(['notion-tasks.task_assigned']);
     expect((ctx.events[0]!.payload as any).employee_user_id).toBe(AVA);
-    expect((ctx.events[0]!.payload as any).task.id ?? task).toBeTruthy();
+    expect((ctx.events[0]!.payload as any).task.title).toBe('For Ava');
+    expect(task).toBeTruthy();
   });
 
   it('counts both the bot and the owner as her own comments', async () => {
@@ -63,5 +64,36 @@ describe('token owned by the workspace', () => {
     n.meId = WS_BOT;
     const { rt } = boot({ user_id: AVA });
     expect(await rt.health()).toBeNull();
+  });
+});
+
+describe('identity changes re-baseline instead of flooding', () => {
+  it('an upgrade that starts resolving the owner only picks up tasks she never handled', async () => {
+    // v0.1.0 state: initialized while watching the bot, no user_id recorded.
+    db.run(`CREATE TABLE IF NOT EXISTS mod_notion__tasks_state (key TEXT PRIMARY KEY, value TEXT NOT NULL)`);
+    db.run(`INSERT INTO mod_notion__tasks_state (key, value) VALUES ('initialized', '1')`);
+    const handled = n.addTask({ title: 'Handled' });
+    n.addComment(handled, AVA, 'done that');
+    n.addComment(handled, SAM, 'thanks');
+    n.addTask({ title: 'Fresh' });
+    const { ctx, rt } = boot();
+    await rt.poller!.tick();
+    expect(ctx.events.map((e) => (e.payload as any).task.title)).toEqual(['Fresh']);
+    expect((ctx.events[0]!.payload as any).new_mentions).toEqual([]);
+    // Next poll: nothing new.
+    await rt.poller!.tick();
+    expect(ctx.events).toHaveLength(1);
+  });
+
+  it('changing user_id re-baselines for the new person', async () => {
+    n.addTask({ title: 'Sam task', assignees: [SAM] });
+    const first = boot({ user_id: AVA });
+    await first.rt.poller!.tick();
+    expect(first.ctx.events).toHaveLength(0);
+    const handled = n.addTask({ title: 'Sam handled', assignees: [SAM] });
+    n.addComment(handled, SAM, 'mine already');
+    const second = boot({ user_id: SAM });
+    await second.rt.poller!.tick();
+    expect(second.ctx.events.map((e) => (e.payload as any).task.title)).toEqual(['Sam task']);
   });
 });
